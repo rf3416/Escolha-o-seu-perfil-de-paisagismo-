@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz de Estilos de Paisagismo</title>
+    <!-- Tailwind CSS CDN para estilização rápida e responsiva -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Phosphor Icons para ícones -->
+    <script src="https://unpkg.com/@phosphor-icons/web@2.1.1/dist/phosphor.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .animate-fadeIn {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div id="app" class="w-full max-w-2xl bg-white rounded-xl shadow-lg p-8 transition-all duration-300 transform hover:scale-[1.01] flex flex-col items-center">
+        <!-- O conteúdo do quiz será renderizado aqui pelo JavaScript -->
+    </div>
+
+    <script>
+        // Dados do quiz com perguntas, opções de resposta e estilos associados.
+        const questions = [
+            {
+                questionText: 'Qual dessas características de jardim você mais valoriza?',
+                answerOptions: [
+                    { answerText: 'Linhas retas, formas geométricas e simetria', style: 'Formal Clássico', isCorrect: false },
+                    { answerText: 'Natureza selvagem, caminhos orgânicos e plantas nativas', style: 'Jardim Natural', isCorrect: false },
+                    { answerText: 'Elementos de água, pedras e um senso de paz e serenidade', style: 'Jardim Japonês', isCorrect: true },
+                    { answerText: 'Cores vibrantes, flores tropicais e um clima de festa', style: 'Jardim Tropical', isCorrect: false },
+                ],
+            },
+            {
+                questionText: 'Qual material de paisagismo você prefere usar?',
+                answerOptions: [
+                    { answerText: 'Mármore, vasos de terracota e estátuas', style: 'Formal Clássico', isCorrect: false },
+                    { answerText: 'Madeira rústica, pedras irregulares e seixos', style: 'Jardim Natural', isCorrect: true },
+                    { answerText: 'Bambu, lanternas de pedra e cascalho', style: 'Jardim Japonês', isCorrect: false },
+                    { answerText: 'Deck de madeira, móveis coloridos e cerâmica', style: 'Jardim Tropical', isCorrect: false },
+                ],
+            },
+            {
+                questionText: 'Em um jardim, qual tipo de folhagem te agrada mais?',
+                answerOptions: [
+                    { answerText: 'Podada e bem definida, como buxos e ciprestes', style: 'Formal Clássico', isCorrect: true },
+                    { answerText: 'Diversa e exuberante, com muitas texturas diferentes', style: 'Jardim Natural', isCorrect: false },
+                    { answerText: 'Simples, com foco em musgos, pinheiros e bambu', style: 'Jardim Japonês', isCorrect: false },
+                    { answerText: 'Folhas grandes e brilhantes, como costela-de-adão e helicônias', style: 'Jardim Tropical', isCorrect: false },
+                ],
+            },
+            {
+                questionText: 'Seu objetivo ao projetar um espaço externo é...',
+                answerOptions: [
+                    { answerText: 'Criar um espaço grandioso e imponente', style: 'Formal Clássico', isCorrect: false },
+                    { answerText: 'Recriar um ecossistema local e atrair a vida selvagem', style: 'Jardim Natural', isCorrect: false },
+                    { answerText: 'Promover a meditação e o relaxamento', style: 'Jardim Japonês', isCorrect: true },
+                    { answerText: 'Ter um local para entreter amigos e família', style: 'Jardim Tropical', isCorrect: false },
+                ],
+            },
+            {
+                questionText: 'Qual desses elementos você considera essencial?',
+                answerOptions: [
+                    { answerText: 'Topiaria e canteiros de flores organizados', style: 'Formal Clássico', isCorrect: false },
+                    { answerText: 'Vegetação densa, com árvores frutíferas e horta', style: 'Jardim Natural', isCorrect: true },
+                    { answerText: 'Pequenas pontes e lagos com carpas', style: 'Jardim Japonês', isCorrect: false },
+                    { answerText: 'Fontes de água e redes para descansar', style: 'Jardim Tropical', isCorrect: false },
+                ],
+            },
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answersByStyle = {};
+
+        const appElement = document.getElementById('app');
+
+        // Função para renderizar a pergunta atual
+        function renderQuestion() {
+            if (currentQuestionIndex >= questions.length) {
+                renderScore();
+                return;
+            }
+
+            const currentQuestion = questions[currentQuestionIndex];
+
+            // Limpa o conteúdo anterior
+            appElement.innerHTML = '';
+
+            const questionHtml = `
+                <div class="animate-fadeIn w-full">
+                    <div class="text-center mb-6">
+                        <h1 class="text-3xl font-extrabold text-green-800 mb-2">
+                            Descubra seu Estilo de Paisagismo
+                        </h1>
+                        <p class="text-sm text-gray-600">
+                            Responda às perguntas para encontrar o estilo que mais combina com você!
+                        </p>
+                    </div>
+                    <div class="mb-8 p-4 bg-green-50 rounded-lg flex items-center justify-center space-x-3">
+                        <i class="ph-fill ph-leaf text-green-700 text-3xl"></i>
+                        <h2 class="text-2xl font-bold text-green-700">
+                            Pergunta ${currentQuestionIndex + 1}/${questions.length}
+                        </h2>
+                    </div>
+                    <div class="text-xl font-medium text-center mb-6">
+                        ${currentQuestion.questionText}
+                    </div>
+                    <div class="grid gap-4 w-full" id="answer-options">
+                        <!-- Opções de resposta serão injetadas aqui -->
+                    </div>
+                </div>
+            `;
+
+            appElement.innerHTML = questionHtml;
+
+            const answerOptionsContainer = document.getElementById('answer-options');
+            currentQuestion.answerOptions.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'bg-gray-100 hover:bg-green-100 text-left p-4 rounded-lg border-2 border-transparent hover:border-green-400 transition-all duration-200 shadow-sm flex items-center justify-between';
+                button.innerHTML = `
+                    <span class="text-base font-medium text-gray-700">
+                        ${option.answerText}
+                    </span>
+                    <span class="ml-4 p-1 rounded-full text-green-600">
+                        <i class="ph ph-check text-lg"></i>
+                    </span>
+                `;
+                button.addEventListener('click', () => handleAnswerClick(option.style, option.isCorrect));
+                answerOptionsContainer.appendChild(button);
+            });
+        }
+
+        // Função para lidar com o clique na resposta
+        function handleAnswerClick(style, isCorrect) {
+            if (isCorrect) {
+                score++;
+            }
+            answersByStyle[style] = (answersByStyle[style] || 0) + 1;
+            currentQuestionIndex++;
+            renderQuestion();
+        }
+
+        // Função para determinar o estilo dominante
+        function getDominantStyle() {
+            if (Object.keys(answersByStyle).length === 0) return 'Nenhum estilo dominante.';
+            let dominantStyle = '';
+            let maxCount = 0;
+            for (const style in answersByStyle) {
+                if (answersByStyle[style] > maxCount) {
+                    maxCount = answersByStyle[style];
+                    dominantStyle = style;
+                }
+            }
+            return dominantStyle;
+        }
+
+        // Função para renderizar o dashboard de resultados
+        function renderScore() {
+            const dominantStyle = getDominantStyle();
+            
+            // Cria a lista de estilos com a contagem de respostas
+            let styleListHtml = '';
+            for (const style in answersByStyle) {
+                styleListHtml += `
+                    <li class="flex items-center space-x-2">
+                        <span class="font-medium text-green-600">${style}:</span>
+                        <span>${answersByStyle[style]} respostas</span>
+                    </li>
+                `;
+            }
+
+            const scoreHtml = `
+                <div class="animate-fadeIn text-center w-full">
+                    <h2 class="text-4xl font-extrabold mb-4 text-green-700">Resultados do seu Quiz</h2>
+                    <p class="text-xl mb-4 font-medium">
+                        Você acertou <span class="font-bold text-green-600">${score}</span> de ${questions.length} perguntas.
+                    </p>
+                    <div class="bg-gray-50 p-6 rounded-lg text-left mb-6">
+                        <h3 class="text-2xl font-bold mb-2 text-green-700">Seu Estilo de Paisagismo Dominante</h3>
+                        <p class="text-xl font-semibold text-green-600">
+                            ${dominantStyle}
+                        </p>
+                        <p class="text-sm text-gray-600 mt-2">
+                            (Este é o estilo com a maior pontuação com base nas suas escolhas.)
+                        </p>
+                    </div>
+                    <div class="bg-gray-50 p-6 rounded-lg text-left mb-6">
+                        <h3 class="text-xl font-semibold mb-2 text-green-700">Análise das suas respostas:</h3>
+                        <ul class="space-y-1 text-gray-700">
+                            ${styleListHtml}
+                        </ul>
+                    </div>
+                    <button id="restart-button" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition-colors duration-300 shadow-md flex items-center justify-center space-x-2 w-full max-w-sm mx-auto">
+                        <i class="ph-fill ph-arrow-counter-clockwise text-xl"></i>
+                        <span>Reiniciar Quiz</span>
+                    </button>
+                </div>
+            `;
+            appElement.innerHTML = scoreHtml;
+            document.getElementById('restart-button').addEventListener('click', restartQuiz);
+        }
+
+        // Função para reiniciar o quiz
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            answersByStyle = {};
+            renderQuestion();
+        }
+
+        // Inicia o quiz quando a página é carregada
+        document.addEventListener('DOMContentLoaded', renderQuestion);
+    </script>
+</body>
+</html>
